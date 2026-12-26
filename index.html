@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ORIXX’s OUii Burger, a burger customization demo.">
+  <title>OUii Burger by ORIXX</title>
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Lets our files write `import ... from 'three'` without a build tool -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <h1>OUii Burger</h1>
+    <p>by ORIXX</p>
+  </header>
+
+  <main id="viewer" aria-label="3D burger preview">
+    <p id="status" role="status">Loading 3D view…</p>
+  </main>
+</body>
+</html>
