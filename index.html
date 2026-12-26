@@ -17,6 +17,7 @@
     }
   </script>
   <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/flow.js"></script>
 </head>
 <body>
   <header class="site-header">
@@ -24,8 +25,80 @@
     <p>by ORIXX</p>
   </header>
 
-  <main id="viewer" aria-label="3D burger preview">
-    <p id="status" role="status">Loading 3D view…</p>
+  <main>
+    <section class="screen intro" data-step>
+      <h2 tabindex="-1">Make Your Own Burger</h2>
+      <p class="hint">Four quick choices, made your way.</p>
+      <button type="button" id="start" class="button primary">Start</button>
+    </section>
+
+    <section class="screen" data-step hidden>
+      <fieldset>
+        <legend tabindex="-1">Choose Your Bun</legend>
+        <p class="hint">Pick one.</p>
+        <div class="options">
+          <label class="option"><input type="radio" name="bun" value="Classic"><span>Classic</span></label>
+          <label class="option"><input type="radio" name="bun" value="Sesame"><span>Sesame</span></label>
+          <label class="option"><input type="radio" name="bun" value="Brioche"><span>Brioche</span></label>
+          <label class="option"><input type="radio" name="bun" value="Whole wheat"><span>Whole wheat</span></label>
+        </div>
+      </fieldset>
+    </section>
+
+    <section class="screen" data-step hidden>
+      <fieldset>
+        <legend tabindex="-1">Choose Your Crunch</legend>
+        <p class="hint">Pick one.</p>
+        <div class="options">
+          <label class="option"><input type="radio" name="crunch" value="Crispy onions"><span>Crispy onions</span></label>
+          <label class="option"><input type="radio" name="crunch" value="Pickles"><span>Pickles</span></label>
+          <label class="option"><input type="radio" name="crunch" value="Potato crisps"><span>Potato crisps</span></label>
+          <label class="option"><input type="radio" name="crunch" value="Nacho chips"><span>Nacho chips</span></label>
+        </div>
+      </fieldset>
+    </section>
+
+    <section class="screen" data-step hidden>
+      <fieldset>
+        <legend tabindex="-1">Choose Your Sauce</legend>
+        <p class="hint">Pick one.</p>
+        <div class="options">
+          <label class="option"><input type="radio" name="sauce" value="Signature"><span>Signature</span></label>
+          <label class="option"><input type="radio" name="sauce" value="Garlic mayo"><span>Garlic mayo</span></label>
+          <label class="option"><input type="radio" name="sauce" value="BBQ"><span>BBQ</span></label>
+          <label class="option"><input type="radio" name="sauce" value="Spicy mayo"><span>Spicy mayo</span></label>
+        </div>
+      </fieldset>
+    </section>
+
+    <section class="screen" data-step hidden>
+      <fieldset>
+        <legend tabindex="-1">Choose Your Toppings</legend>
+        <p class="hint">Pick as many as you like, or none.</p>
+        <div class="options">
+          <label class="option"><input type="checkbox" name="toppings" value="Cheese"><span>Cheese</span></label>
+          <label class="option"><input type="checkbox" name="toppings" value="Lettuce"><span>Lettuce</span></label>
+          <label class="option"><input type="checkbox" name="toppings" value="Tomato"><span>Tomato</span></label>
+          <label class="option"><input type="checkbox" name="toppings" value="Onion"><span>Onion</span></label>
+          <label class="option"><input type="checkbox" name="toppings" value="Jalapeños"><span>Jalapeños</span></label>
+        </div>
+      </fieldset>
+    </section>
+
+    <section class="screen result" data-step hidden>
+      <h2 tabindex="-1">Your Burger</h2>
+      <div id="viewer" aria-label="3D burger preview">
+        <p id="status" role="status">Loading 3D view…</p>
+      </div>
+      <dl id="summary"></dl>
+    </section>
   </main>
+
+  <nav id="nav" class="nav" hidden>
+    <button type="button" id="back" class="button">Back</button>
+    <p id="progress" class="hint" aria-live="polite"></p>
+    <button type="button" id="next" class="button primary">Next</button>
+    <button type="button" id="restart" class="button primary" hidden>Start over</button>
+  </nav>
 </body>
 </html>

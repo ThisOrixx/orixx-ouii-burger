@@ -14,14 +14,23 @@ async function start() {
   const { scene } = createScene(viewer);
 
   if (!MODEL_URL) {
-    // Temporary shape to confirm that Three.js is working
-    const placeholder = new THREE.Mesh(
-      new THREE.TorusGeometry(0.8, 0.35, 32, 64),
-      new THREE.MeshStandardMaterial({ color: 0xd99a32, roughness: 0.55 })
-    );
-    placeholder.rotation.x = -Math.PI / 3;
-    scene.add(placeholder);
-    status.textContent = 'Placeholder shape. Drag to rotate.';
+    // Temporary stacked-shape burger until the GLB model is ready
+    const burger = new THREE.Group();
+    const addLayer = (top, bottom, height, y, color) => {
+      const layer = new THREE.Mesh(
+        new THREE.CylinderGeometry(top, bottom, height, 48),
+        new THREE.MeshStandardMaterial({ color, roughness: 0.65 })
+      );
+      layer.position.y = y;
+      burger.add(layer);
+    };
+    addLayer(1, 0.9, 0.3, -0.46, 0xc98a3c); // bottom bun
+    addLayer(1.08, 1.08, 0.28, -0.17, 0x5a2e1b); // patty
+    addLayer(1.14, 1.14, 0.08, 0.01, 0xf0b429); // cheese
+    addLayer(1.12, 1.12, 0.1, 0.1, 0x5f8f3a); // lettuce
+    addLayer(0.6, 1.02, 0.48, 0.39, 0xd99a44); // top bun
+    scene.add(burger);
+    status.textContent = 'Placeholder burger. Drag to rotate.';
     return;
   }
 
