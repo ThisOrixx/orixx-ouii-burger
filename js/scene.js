@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-export function createScene(container) {
+export function createScene(container, onFrame) {
   const scene = new THREE.Scene();
 
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
@@ -39,7 +39,11 @@ export function createScene(container) {
   new ResizeObserver(resize).observe(container);
   resize();
 
-  renderer.setAnimationLoop(() => {
+  const clock = new THREE.Timer();
+  renderer.setAnimationLoop((time) => {
+    clock.update(time);
+    onFrame?.(clock.getDelta());
+    if (!container.clientWidth) return; // hidden, for example on the start screen
     controls.update();
     renderer.render(scene, camera);
   });

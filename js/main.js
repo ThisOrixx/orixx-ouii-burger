@@ -1,45 +1,100 @@
-// Starting point of the app.
+// Starting point of the app: assembles the burger as ingredients are chosen.
 import * as THREE from 'three';
 import { createScene } from './scene.js';
 import { loadModel } from './loadModel.js';
-
-// When you have a model, put it in assets/models/ and set its path here,
-// for example: 'assets/models/burger.glb'
-const MODEL_URL = null;
+import { addPreview } from './previews.js';
+import { INGREDIENTS, FULL_BURGER } from './ingredients.js';
 
 const viewer = document.getElementById('viewer');
 const status = document.getElementById('status');
 
-async function start() {
-  const { scene } = createScene(viewer);
+const layers = new Map(); // ingredient id -> model in the central scene
+let chosen = new Set();
+let isFinal = false;
+let fullBurger = null;
+let loadingFull = null;
+let stack;
 
-  if (!MODEL_URL) {
-    // Temporary stacked-shape burger until the GLB model is ready
-    const burger = new THREE.Group();
-    const addLayer = (top, bottom, height, y, color) => {
-      const layer = new THREE.Mesh(
-        new THREE.CylinderGeometry(top, bottom, height, 48),
-        new THREE.MeshStandardMaterial({ color, roughness: 0.65 })
-      );
-      layer.position.y = y;
-      burger.add(layer);
-    };
-    addLayer(1, 0.9, 0.3, -0.46, 0xc98a3c); // bottom bun
-    addLayer(1.08, 1.08, 0.28, -0.17, 0x5a2e1b); // patty
-    addLayer(1.14, 1.14, 0.08, 0.01, 0xf0b429); // cheese
-    addLayer(1.12, 1.12, 0.1, 0.1, 0x5f8f3a); // lettuce
-    addLayer(0.6, 1.02, 0.48, 0.39, 0xd99a44); // top bun
-    scene.add(burger);
-    status.textContent = 'Placeholder burger. Drag to rotate.';
-    return;
-  }
-
-  status.textContent = 'Loading model…';
-  scene.add(await loadModel(MODEL_URL));
-  status.textContent = '';
+function setStatus() {
+  const waiting = isFinal
+    ? !fullBurger
+    : INGREDIENTS.some((item) => chosen.has(item.id) && !layers.has(item.id));
+  if (waiting) status.textContent = 'Loading model…';
+  else if (!isFinal && !chosen.size) status.textContent = 'Tap an ingredient to add it.';
+  else status.textContent = '';
 }
 
-start().catch((error) => {
+// Decides what is visible and where each layer should sit
+function arrange() {
+  if (!stack) return;
+  let top = 0;
+  const placed = [];
+  for (const item of INGREDIENTS) {
+    const layer = layers.get(item.id);
+    if (!layer) continue;
+    const show = !isFinal && chosen.has(item.id);
+    if (show) {
+      const { height } = layer.userData;
+      layer.userData.target = top + height / 2;
+      // New layers start above the burger and drop into place
+      if (!layer.visible) layer.position.y = layer.userData.target + 1.5;
+      top += height * 0.78; // slight overlap hides gaps between layers
+      placed.push(layer);
+    }
+    layer.visible = show;
+  }
+  placed.forEach((layer) => { layer.userData.target -= top / 2; });
+  if (fullBurger) fullBurger.visible = isFinal;
+  setStatus();
+}
+
+async function loadFullBurger() {
+  loadingFull ??= loadModel(FULL_BURGER.url, FULL_BURGER.size);
+  fullBurger = await loadingFull;
+  stack.add(fullBurger);
+  arrange();
+}
+
+function showError(error) {
+  console.error(error);
+  loadingFull = null;
+  status.textContent = 'A 3D model could not load. Please refresh the page.';
+}
+
+function start() {
+  const { scene } = createScene(viewer, (delta) => {
+    const ease = 1 - Math.exp(-9 * delta);
+    for (const layer of layers.values()) {
+      if (layer.visible) layer.position.y += (layer.userData.target - layer.position.y) * ease;
+    }
+  });
+  stack = new THREE.Group();
+  scene.add(stack);
+
+  document.addEventListener('stepchange', ({ detail }) => {
+    chosen = new Set(detail.selected);
+    isFinal = detail.isFinal;
+    if (isFinal && !fullBurger) loadFullBurger().catch(showError);
+    arrange();
+  });
+
+  for (const item of INGREDIENTS) {
+    loadModel(item.url, item.size, item.tilt).then((model) => {
+      const preview = model.clone();
+      preview.scale.multiplyScalar(2 / item.size);
+      addPreview(document.querySelector(`canvas[data-preview="${item.id}"]`), preview);
+      model.visible = false;
+      layers.set(item.id, model);
+      stack.add(model);
+      arrange();
+    }).catch(showError);
+  }
+  setStatus();
+}
+
+try {
+  start();
+} catch (error) {
   console.error(error);
   status.textContent = 'The 3D view could not load. Please refresh the page.';
-});
+}
